@@ -161,7 +161,8 @@ describe('asking for permission', () => {
   test('decides nothing without a token, its tools or a request it understands', async () => {
     assert.match((await hook(command, { ...now, PUSHME_TOKEN: '' })).err, /there is no token/)
     assert.equal((await hook(command, { ...now, PUSHME_TOKEN: 'hunter2' })).out, '')
-    const { out, err } = await hook(command, { ...now, PATH: '/bin' })
+    // A folder with nothing in it: on Linux, /bin has them both.
+    const { out, err } = await hook(command, { ...now, PATH: join(home, 'nothing') })
     assert.equal(out, '')
     assert.match(err, /curl and jq/)
     for (const input of ['', 'not json', '{}', '[]', '{"hook_event_name":"PermissionRequest"}', JSON.stringify({ session_id: SESSION, hook_event_name: 'PermissionRequest' })]) assert.equal((await hook(input, now)).out, '', input)
